@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Stock Market Visualizer & Advisor - Home{% endblock %}
+
+{% block content %}
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="container">
+            <div class="row justify-content-center text-center">
+                <div class="col-lg-8">
+                    <h1 class="text-gradient">Professional Stock Market Analysis Platform</h1>
+                    <p class="lead">Analyze stocks, compare investments, and track your portfolio with advanced technical indicators and real-time data from global markets.</p>
+                    <div class="mt-4">
+                        <a href="{{ url_for('analysis') }}" class="btn btn-primary btn-lg me-3">Start Analysis</a>
+                        <button class="btn btn-outline-light btn-lg" onclick="document.getElementById('features').scrollIntoView()">Learn More</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="stats-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="stat-card">
+                        <div class="stat-number">50K+</div>
+                        <div class="stat-label">Global Stocks</div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="stat-card">
+                        <div class="stat-number">5</div>
+                        <div class="stat-label">Technical Indicators</div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="stat-card">
+                        <div class="stat-number">24/7</div>
+                        <div class="stat-label">Real-time Data</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Features Section -->
+    <div class="feature-section" id="features">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center mb-5">
+                    <h2 class="mb-3">Key Features</h2>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h5 class="mb-3">Stock Analysis</h5>
+                        <p>Analyze individual stocks with technical indicators like RSI, MACD, SMA, and Bollinger Bands</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-balance-scale"></i>
+                        </div>
+                        <h5 class="mb-3">Stock Comparison</h5>
+                        <p>Compare multiple stocks side by side and get ranked recommendations based on buy confidence</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-briefcase"></i>
+                        </div>
+                        <h5 class="mb-3">Portfolio Tracking</h5>
+                        <p>Track your investments, monitor profit/loss, and manage your stock portfolio efficiently</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions Section -->
+    <div class="container my-5">
+        <div class="row">
+            <div class="col-12 text-center mb-5">
+                <h2>Get Started</h2>
+                <p class="text-muted">Choose your analysis tool</p>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-4 mb-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <div class="feature-icon mx-auto mb-3 floating">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h5 class="card-title text-gradient">Stock Analysis</h5>
+                        <p class="card-text">Analyze individual stocks with comprehensive technical indicators and trading signals.</p>
+                        <a href="{{ url_for('analysis') }}" class="btn btn-primary shadow-glow">Start Analysis</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 mb-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <div class="feature-icon mx-auto mb-3 floating" style="animation-delay: 0.5s;">
+                            <i class="fas fa-balance-scale"></i>
+                        </div>
+                        <h5 class="card-title text-gradient">Stock Comparison</h5>
+                        <p class="card-text">Compare multiple stocks side by side and get ranked recommendations.</p>
+                        <a href="{{ url_for('comparison') }}" class="btn btn-primary shadow-glow">Compare Stocks</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 mb-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <div class="feature-icon mx-auto mb-3 floating" style="animation-delay: 1s;">
+                            <i class="fas fa-briefcase"></i>
+                        </div>
+                        <h5 class="card-title text-gradient">Portfolio Tracking</h5>
+                        <p class="card-text">Track your investments and monitor performance with detailed analytics.</p>
+                        {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-primary shadow-glow">View Portfolio</a>
+                        {% else %}
+                        <a href="{{ url_for('signup') }}" class="btn btn-primary shadow-glow">Sign Up to Track</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Complete Feature Set -->
+    <div class="feature-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center mb-5">
+                    <h2>Complete Feature Set</h2>
+                    <p class="text-muted">Everything you need for professional stock market analysis</p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-globe"></i>
+                        </div>
+                        <h5 class="mb-3">Global Coverage</h5>
+                        <p>Access real-time data for Indian (NSE/BSE) and international stocks from major exchanges</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <h5 class="mb-3">Technical Analysis</h5>
+                        <p>Advanced indicators with automated buy/sell/hold signals and confidence scoring</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <h5 class="mb-3">Mobile Responsive</h5>
+                        <p>Fully responsive design that works perfectly on desktop, tablet, and mobile devices</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Add any home page specific JavaScript here
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Home page loaded');
+});
+</script>
+{% endblock %}

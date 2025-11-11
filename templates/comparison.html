@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+
+{% block title %}Stock Comparison - Stock Market Visualizer{% endblock %}
+
+{% block content %}
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="container">
+            <div class="row justify-content-center text-center">
+                <div class="col-lg-8">
+                    <h1>Stock Comparison</h1>
+                    <p class="lead">Compare multiple stocks side by side and get ranked recommendations based on buy confidence</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comparison Section -->
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="card">
+                    <div class="card-header text-center">
+                        <h4 class="mb-0">Stock Comparison</h4>
+                        <p class="text-muted mb-0">Compare multiple stocks and get ranked recommendations</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="input-group input-group-lg">
+                                    <input type="text" class="form-control" id="multiStockSearch" placeholder="Enter stock symbols (comma separated)">
+                                    <button class="btn btn-success" type="button" onclick="compareStocks()">
+                                        <i class="fas fa-balance-scale me-2"></i>Compare Stocks
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="alert alert-info mb-0">
+                                    <small><strong>Example:</strong> AAPL,MSFT,GOOGL,TSLA</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Quick Compare Buttons -->
+                        <div class="mt-4">
+                            <h6 class="mb-3">Quick Compare</h6>
+                            <div class="row" id="quickCompareButtons">
+                                <div class="col-md-3 mb-2">
+                                    <button class="btn btn-outline-primary btn-sm w-100" onclick="quickCompare('AAPL,MSFT,GOOGL')">
+                                        Tech Giants
+                                    </button>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <button class="btn btn-outline-primary btn-sm w-100" onclick="quickCompare('TSLA,NVDA,AMD')">
+                                        Growth Stocks
+                                    </button>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <button class="btn btn-outline-primary btn-sm w-100" onclick="quickCompare('JPM,BAC,WFC')">
+                                        Banking
+                                    </button>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <button class="btn btn-outline-primary btn-sm w-100" onclick="quickCompare('RELIANCE,TCS,HDFCBANK')">
+                                        Indian Stocks
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comparison Results -->
+    <div class="container my-5" id="comparisonResults" style="display: none;">
+        <div class="row">
+            <div class="col-12">
+                <div id="comparisonContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="feature-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center mb-5">
+                    <h2>Comparison Features</h2>
+                    <p class="text-muted">Advanced comparison tools for better investment decisions</p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card text-center">
+                        <div class="feature-icon">
+                            <i class="fas fa-trophy"></i>
+                        </div>
+                        <h6 class="mb-2">Smart Ranking</h6>
+                        <p class="small text-muted">Automated ranking based on buy confidence and technical indicators</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card text-center">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <h6 class="mb-2">Side-by-Side Analysis</h6>
+                        <p class="small text-muted">Compare RSI, MACD, price targets, and confidence scores</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card text-center">
+                        <div class="feature-icon">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <h6 class="mb-2">Best Pick Highlighting</h6>
+                        <p class="small text-muted">Clear identification of the top recommended stock</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function compareStocks() {
+    const symbols = document.getElementById('multiStockSearch').value.trim();
+    if (!symbols) return;
+    
+    document.getElementById('comparisonResults').style.display = 'block';
+    document.getElementById('comparisonContent').innerHTML = '<div class="text-center py-5"><i class="fas fa-spinner fa-spin fa-2x mb-3"></i><h5>Comparing stocks...</h5></div>';
+    
+    fetch(`/api/compare?symbols=${encodeURIComponent(symbols)}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                document.getElementById('comparisonContent').innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+                return;
+            }
+            
+            displayComparison(data);
+        })
+        .catch(error => {
+            document.getElementById('comparisonContent').innerHTML = '<div class="alert alert-danger">Error comparing stocks</div>';
+        });
+}
+
+function quickCompare(symbols) {
+    document.getElementById('multiStockSearch').value = symbols;
+    compareStocks();
+}
+
+function displayComparison(data) {
+    // Format prices in INR
+    const formatPrice = (price) => `₹${price.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+    
+    let comparisonHTML = `
+        <div class="card">
+            <div class="card-header text-center">
+                <h4 class="mb-0">Stock Comparison & Ranking</h4>
+            </div>
+            <div class="card-body">
+    `;
+    
+    // Best Pick Section
+    if (data.length > 0) {
+        const bestStock = data[0];
+        const bestSignals = bestStock.signals;
+        const bestSignalClass = bestSignals.signal === 'BUY' ? 'signal-buy' : 
+                               bestSignals.signal === 'SELL' ? 'signal-sell' : 'signal-hold';
+        
+        comparisonHTML += `
+            <div class="alert alert-success mb-4">
+                <div class="row align-items-center">
+                    <div class="col-md-1">
+                        <i class="fas fa-trophy fa-2x text-warning"></i>
+                    </div>
+                    <div class="col-md-8">
+                        <h4 class="mb-1">Best Pick: ${bestStock.symbol} - ${bestStock.name}</h4>
+                        <p class="mb-0">Prediction: <span class="${bestSignalClass}">${bestSignals.prediction || bestSignals.signal}</span> | Confidence: ${bestSignals.confidence}% | Price: ${formatPrice(bestSignals.current_price)}</p>
+                        <small class="text-muted">${bestSignals.price_target ? bestSignals.price_target.description : 'N/A'}</small>
+                    </div>
+                    <div class="col-md-3 text-md-end">
+                        <button class="btn btn-primary" onclick="analyzeStock('${bestStock.symbol}')">
+                            <i class="fas fa-chart-line me-2"></i>Analyze
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    
+    // Comparison Table
+    comparisonHTML += `
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Stock</th>
+                        <th>Price</th>
+                        <th>Change</th>
+                        <th>RSI</th>
+                        <th>MACD</th>
+                        <th>Signal</th>
+                        <th>Confidence</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+    `;
+    
+    data.forEach((stock, index) => {
+        const signals = stock.signals;
+        const signalClass = signals.signal === 'BUY' ? 'signal-buy' : 
+                           signals.signal === 'SELL' ? 'signal-sell' : 'signal-hold';
+        const rankClass = index < 3 ? `rank-${index + 1}` : '';
+        
+        // Generate random change for demo
+        const change = (Math.random() - 0.5) * 10;
+        const changePercent = ((change / signals.current_price) * 100).toFixed(2);
+        const changeClass = change >= 0 ? 'text-success' : 'text-danger';
+        
+        comparisonHTML += `
+            <tr>
+                <td><span class="ranking-badge ${rankClass}">#${stock.rank}</span></td>
+                <td>
+                    <strong>${stock.symbol}</strong><br>
+                    <small class="text-muted">${stock.name}</small>
+                </td>
+                <td class="fw-bold">${formatPrice(signals.current_price)}</td>
+                <td class="${changeClass}">
+                    ${change >= 0 ? '+' : ''}${formatPrice(Math.abs(change))}<br>
+                    <small>(${changePercent}%)</small>
+                </td>
+                <td>
+                    <span class="${signals.rsi > 70 ? 'text-danger' : signals.rsi < 30 ? 'text-success' : 'text-warning'}">
+                        ${signals.rsi}
+                    </span>
+                </td>
+                <td>
+                    <span class="${signals.macd > 0 ? 'text-success' : 'text-danger'}">
+                        ${signals.macd}
+                    </span>
+                </td>
+                <td><span class="${signalClass}">${signals.prediction || signals.signal}</span></td>
+                <td>
+                    <div class="progress" style="height: 20px;">
+                        <div class="progress-bar ${signals.confidence > 70 ? 'bg-success' : signals.confidence > 40 ? 'bg-warning' : 'bg-danger'}" 
+                             style="width: ${signals.confidence}%">
+                            ${signals.confidence}%
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <button class="btn btn-outline-primary btn-sm" onclick="analyzeStock('${stock.symbol}')">
+                        <i class="fas fa-chart-line"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+    
+    comparisonHTML += '</tbody></table></div>';
+    
+    // Performance Summary
+    if (data.length > 0) {
+        const avgConfidence = (data.reduce((sum, stock) => sum + stock.signals.confidence, 0) / data.length).toFixed(1);
+        const buyCount = data.filter(stock => stock.signals.signal === 'BUY').length;
+        const sellCount = data.filter(stock => stock.signals.signal === 'SELL').length;
+        const holdCount = data.filter(stock => stock.signals.signal === 'HOLD').length;
+        
+        comparisonHTML += `
+            <div class="row mt-4">
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="text-primary">${avgConfidence}%</h5>
+                            <small class="text-muted">Avg Confidence</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="text-success">${buyCount}</h5>
+                            <small class="text-muted">Buy Signals</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="text-danger">${sellCount}</h5>
+                            <small class="text-muted">Sell Signals</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="text-warning">${holdCount}</h5>
+                            <small class="text-muted">Hold Signals</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    
+    comparisonHTML += '</div></div>';
+    
+    document.getElementById('comparisonContent').innerHTML = comparisonHTML;
+}
+
+function analyzeStock(symbol) {
+    // Redirect to analysis page with the symbol
+    window.location.href = `/analysis?symbol=${symbol}`;
+}
+
+// Handle URL parameters for pre-filled symbols
+document.addEventListener('DOMContentLoaded', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const symbol = urlParams.get('symbol');
+    if (symbol) {
+        document.getElementById('multiStockSearch').value = symbol;
+        compareStocks();
+    }
+});
+</script>
+{% endblock %}
+

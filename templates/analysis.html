@@ -1,0 +1,608 @@
+{% extends "base.html" %}
+
+{% block title %}Stock Analysis - Stock Market Visualizer{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common.css') }}">
+{% endblock %}
+
+{% block content %}
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="container">
+            <div class="row justify-content-center text-center">
+                <div class="col-lg-8">
+                    <h1>Stock Analysis</h1>
+                    <p class="lead">Get comprehensive technical analysis with advanced indicators and trading signals</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analysis Section -->
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-12">
+                <!-- Main Analysis Card -->
+                <div class="analysis-main-card">
+                    <div class="analysis-header">
+                        <div class="analysis-title-section">
+                            <h2 class="analysis-main-title">
+                                <span class="title-icon">📊</span>
+                                Advanced Stock Analysis
+                            </h2>
+                            <p class="analysis-subtitle">Get comprehensive technical analysis with AI-powered insights and real-time market data</p>
+                        </div>
+                        <div class="analysis-badge">
+                            <span class="badge-text">LIVE DATA</span>
+                        </div>
+                    </div>
+                    
+                    <div class="analysis-content">
+                        <!-- Search / Quick Compare Section (styled like comparison page) -->
+                        <div class="search-section">
+                            <div class="row mb-3">
+                                <div class="col-md-8">
+                                    <div class="search-container">
+                                        <div class="input-group input-group-lg">
+                                            <input type="text" class="form-control" id="stockSearch" placeholder="Enter stock symbol (e.g., AAPL,MSFT) or multiple (comma separated)">
+                                            <button class="btn btn-success" type="button" onclick="searchStock()">
+                                                <i class="fas fa-chart-line me-2"></i>Analyze
+                                            </button>
+                                        </div>
+                                        <div id="searchSuggestions" class="search-suggestions" style="display: none;"></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 d-none d-md-block">
+                                    <div class="alert alert-info mb-0">
+                                        <small><strong>Tip:</strong> Try: AAPL,MSFT,GOOGL or Indian: RELIANCE,TCS,HDFCBANK</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Quick Compare Buttons (same style as comparison page) -->
+                            <div class="mt-3">
+                                <h6 class="mb-3">Quick Compare</h6>
+                                <div class="row" id="quickCompareButtons">
+                                    <div class="col-6 col-md-3 mb-2">
+                                        <button class="btn btn-outline-primary btn-sm w-100" onclick="quickCompare('AAPL,MSFT,GOOGL')">Tech Giants</button>
+                                    </div>
+                                    <div class="col-6 col-md-3 mb-2">
+                                        <button class="btn btn-outline-primary btn-sm w-100" onclick="quickCompare('TSLA,NVDA,AMD')">Growth Stocks</button>
+                                    </div>
+                                    <div class="col-6 col-md-3 mb-2">
+                                        <button class="btn btn-outline-primary btn-sm w-100" onclick="quickCompare('JPM,BAC,WFC')">Banking</button>
+                                    </div>
+                                    <div class="col-6 col-md-3 mb-2">
+                                        <button class="btn btn-outline-primary btn-sm w-100" onclick="quickCompare('RELIANCE,TCS,HDFCBANK')">Indian Stocks</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            
+                            <div class="demo-notice mt-3">
+                                <div class="notice-icon">
+                                    <i class="fas fa-info-circle"></i>
+                                </div>
+                                <div class="notice-content">
+                                    <strong>Demo Mode:</strong> Using simulated data with INR pricing for demonstration
+                                </div>
+                            </div>
+                        </div>
+                        
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analysis Results -->
+    <div class="container my-5" id="analysisResults" style="display: none;">
+        <div class="row">
+            <div class="col-12">
+                <div id="stockAnalysis"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="feature-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center mb-5">
+                    <h2>Advanced Technical Analysis</h2>
+                    <p class="text-muted">Professional-grade indicators and signals</p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3 mb-4">
+                    <div class="feature-card text-center">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h6 class="mb-2">RSI Analysis</h6>
+                        <p class="small text-muted">Relative Strength Index for overbought/oversold signals</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="feature-card text-center">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <h6 class="mb-2">MACD Signals</h6>
+                        <p class="small text-muted">Moving Average Convergence Divergence for trend analysis</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="feature-card text-center">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-area"></i>
+                        </div>
+                        <h6 class="mb-2">Bollinger Bands</h6>
+                        <p class="small text-muted">Volatility bands for price range analysis</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="feature-card text-center">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-pie"></i>
+                        </div>
+                        <h6 class="mb-2">SMA Trends</h6>
+                        <p class="small text-muted">Simple Moving Averages for trend identification</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+
+
+{% block scripts %}
+<script>
+// DEBUG: log when analysis script is loaded and whether #stockSearch exists
+console.log('[DEBUG] analysis script loaded');
+const __dbg_stockElem = document.getElementById('stockSearch');
+console.log('[DEBUG] stockSearch element present?', !!__dbg_stockElem);
+
+let searchTimeout;
+
+// Stock search with suggestions
+const stockInput = document.getElementById('stockSearch');
+
+function getInputParts() {
+    return stockInput.value.split(',').map(s => s.trim()).filter(s => s.length >= 0);
+}
+
+function replaceLastPart(replacement) {
+    const parts = stockInput.value.split(',');
+    parts[parts.length - 1] = replacement;
+    stockInput.value = parts.map(p => p.trim()).join(',');
+}
+
+function renderSuggestions(data) {
+    const suggestions = document.getElementById('searchSuggestions');
+    suggestions.innerHTML = '';
+    if (!data || data.length === 0) {
+        suggestions.style.display = 'none';
+        return;
+    }
+    data.forEach(stock => {
+        const item = document.createElement('div');
+        item.className = 'suggestion-item';
+        item.innerHTML = `
+            <span class="suggestion-symbol">${stock.symbol}</span>
+            <span class="suggestion-name">${stock.name}</span>
+            <span class="suggestion-exchange">${stock.exchange}</span>
+        `;
+        item.onclick = () => {
+            // Replace only the last token with the selected symbol
+            const parts = stockInput.value.split(',');
+            parts[parts.length - 1] = stock.symbol;
+            stockInput.value = parts.map(p => p.trim()).join(',');
+            suggestions.style.display = 'none';
+            // If single symbol now, trigger analysis
+            const finalParts = stockInput.value.split(',').map(s=>s.trim()).filter(Boolean);
+            if (finalParts.length === 1) searchStock();
+        };
+        suggestions.appendChild(item);
+    });
+    suggestions.style.display = 'block';
+}
+
+stockInput.addEventListener('input', function(e) {
+    clearTimeout(searchTimeout);
+    const raw = e.target.value;
+    const parts = raw.split(',');
+    const last = parts[parts.length - 1].trim();
+
+    // if last token less than 2 chars, hide suggestions
+    if (last.length < 2) {
+        document.getElementById('searchSuggestions').style.display = 'none';
+        return;
+    }
+
+    // debounce
+    searchTimeout = setTimeout(() => {
+        fetch(`/api/search?q=${encodeURIComponent(last)}`)
+            .then(response => response.json())
+            .then(data => renderSuggestions(data))
+            .catch(() => document.getElementById('searchSuggestions').style.display = 'none');
+    }, 250);
+});
+
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('#stockSearch') && !e.target.closest('#searchSuggestions')) {
+        document.getElementById('searchSuggestions').style.display = 'none';
+    }
+});
+
+function searchStock() {
+    const raw = document.getElementById('stockSearch').value.trim();
+    if (!raw) return;
+
+    document.getElementById('searchSuggestions').style.display = 'none';
+
+    const parts = raw.split(',').map(s => s.trim()).filter(Boolean);
+    if (parts.length >= 2) {
+        // Compare multiple stocks and show combined suggestion UI
+        compareAndDisplay(parts.join(','));
+        return;
+    }
+
+    const symbol = parts[0];
+    // Show loading
+    document.getElementById('analysisResults').style.display = 'block';
+    document.getElementById('stockAnalysis').innerHTML = '<div class="text-center py-5"><i class="fas fa-spinner fa-spin fa-2x mb-3"></i><h5>Analyzing stock...</h5></div>';
+
+    fetch(`/api/analyze/${encodeURIComponent(symbol)}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                document.getElementById('stockAnalysis').innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+                return;
+            }
+            displayAnalysis(data);
+        })
+        .catch(error => {
+            document.getElementById('stockAnalysis').innerHTML = '<div class="alert alert-danger">Error analyzing stock</div>';
+        });
+}
+
+function compareAndDisplay(symbolsCsv) {
+    document.getElementById('analysisResults').style.display = 'block';
+    document.getElementById('stockAnalysis').innerHTML = '<div class="text-center py-5"><i class="fas fa-spinner fa-spin fa-2x mb-3"></i><h5>Comparing stocks...</h5></div>';
+
+    fetch(`/api/compare?symbols=${encodeURIComponent(symbolsCsv)}`)
+        .then(r => r.json())
+        .then(data => {
+            if (data.error) {
+                document.getElementById('stockAnalysis').innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+                return;
+            }
+
+            // Render a compact comparison similar to comparison page
+            const formatPrice = (price) => `₹${price.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            let html = `<div class="card"><div class="card-header text-center"><h4 class="mb-0">Quick Comparison</h4></div><div class="card-body">`;
+
+            if (data.length > 0) {
+                const best = data[0];
+                const sig = best.signals;
+                html += `<div class="alert alert-success mb-4"><div class="row align-items-center"><div class="col-md-9"><h5 class="mb-1">Best Pick: ${best.symbol} - ${best.name}</h5><p class="mb-0">Prediction: <strong>${sig.prediction || sig.signal}</strong> | Confidence: ${sig.confidence}% | Price: ${formatPrice(sig.current_price)}</p></div><div class="col-md-3 text-md-end"><button class="btn btn-primary" onclick="window.location.href='/analysis?symbol=${best.symbol}'"><i class="fas fa-chart-line me-2"></i>Analyze</button></div></div></div>`;
+            }
+
+            // Table for both stocks
+            html += `<div class="table-responsive"><table class="table table-striped"><thead><tr><th>Stock</th><th>Price</th><th>RSI</th><th>MACD</th><th>Signal</th><th>Confidence</th></tr></thead><tbody>`;
+            data.forEach(stock => {
+                const s = stock.signals;
+                const signalClass = s.signal === 'BUY' ? 'signal-buy' : s.signal === 'SELL' ? 'signal-sell' : 'signal-hold';
+                html += `<tr><td><strong>${stock.symbol}</strong><br><small class="text-muted">${stock.name}</small></td><td class="fw-bold">${formatPrice(s.current_price)}</td><td>${s.rsi}</td><td>${s.macd}</td><td><span class="${signalClass}">${s.prediction || s.signal}</span></td><td><div class="progress" style="height:16px;"><div class="progress-bar ${s.confidence>70?'bg-success':s.confidence>40?'bg-warning':'bg-danger'}" style="width:${s.confidence}%">${s.confidence}%</div></div></td></tr>`;
+            });
+            html += '</tbody></table></div>';
+
+            html += '</div></div>';
+            document.getElementById('stockAnalysis').innerHTML = html;
+        })
+        .catch(err => {
+            document.getElementById('stockAnalysis').innerHTML = '<div class="alert alert-danger">Error comparing stocks</div>';
+        });
+}
+
+function displayAnalysis(data) {
+    const signals = data.signals;
+    const signalClass = signals.signal === 'BUY' ? 'signal-buy' : 
+                       signals.signal === 'SELL' ? 'signal-sell' : 'signal-hold';
+    
+    // Format prices in INR
+    const formatPrice = (price) => `₹${price.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+    
+    // Generate random price change for demo
+    const priceChange = (Math.random() - 0.5) * 10;
+    const changePercent = ((priceChange / signals.current_price) * 100).toFixed(2);
+    const changeClass = priceChange >= 0 ? 'text-success' : 'text-danger';
+    
+    const analysisHTML = `
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">${data.symbol} Analysis</h4>
+            </div>
+            <div class="card-body">
+                <!-- Stock Header -->
+                <div class="row mb-4">
+                    <div class="col-md-8">
+                        <h5 class="mb-1">${data.symbol} - ${data.symbol} Inc</h5>
+                        <h3 class="mb-0">${formatPrice(signals.current_price)} 
+                            <span class="${changeClass}">${priceChange >= 0 ? '+' : ''}${formatPrice(Math.abs(priceChange))} (${changePercent}%)</span>
+                        </h3>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <div class="d-flex justify-content-md-end gap-3">
+                            <div class="text-center">
+                                <div class="fw-bold">RSI</div>
+                                <div class="h5 mb-0 ${signals.rsi > 70 ? 'text-danger' : signals.rsi < 30 ? 'text-success' : 'text-warning'}">${signals.rsi}</div>
+                                <small class="text-muted">${signals.rsi > 70 ? 'Overbought' : signals.rsi < 30 ? 'Oversold' : 'Neutral'}</small>
+                            </div>
+                            <div class="text-center">
+                                <div class="fw-bold">MACD</div>
+                                <div class="h5 mb-0 ${signals.macd > 0 ? 'text-success' : 'text-danger'}">${signals.macd}</div>
+                                <small class="text-muted">${signals.macd > 0 ? 'Bullish' : 'Bearish'}</small>
+                            </div>
+                            <div class="text-center">
+                                <div class="fw-bold">SMA (50)</div>
+                                <div class="h5 mb-0">${formatPrice(signals.sma_50)}</div>
+                                <small class="text-muted">${signals.current_price > signals.sma_50 ? 'Above SMA' : 'Below SMA'}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Trading Signal -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6 class="mb-2">Trading Signal</h6>
+                                <h4 class="mb-2">
+                                    <span class="${signalClass}">${signals.prediction || signals.signal}</span>
+                                </h4>
+                                <p class="mb-0">Confidence Score: <strong>${signals.confidence}%</strong></p>
+                                <p class="text-muted mb-0">${signals.reasons ? signals.reasons[0] : 'Strong signal based on technical indicators'}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Interactive Chart -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0">Interactive Price Chart</h6>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <button type="button" class="btn btn-outline-primary active" onclick="updateChart('1M')">1M</button>
+                                    <button type="button" class="btn btn-outline-primary" onclick="updateChart('3M')">3M</button>
+                                    <button type="button" class="btn btn-outline-primary" onclick="updateChart('6M')">6M</button>
+                                    <button type="button" class="btn btn-outline-primary" onclick="updateChart('1Y')">1Y</button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container" id="stockChart" style="height: 500px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Technical Indicators Grid -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="mb-0">Technical Indicators</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-6 mb-3">
+                                        <div class="d-flex justify-content-between">
+                                            <span class="text-muted">SMA 20</span>
+                                            <span class="fw-bold">${formatPrice(signals.sma_20)}</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <div class="d-flex justify-content-between">
+                                            <span class="text-muted">SMA 50</span>
+                                            <span class="fw-bold">${formatPrice(signals.sma_50)}</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <div class="d-flex justify-content-between">
+                                            <span class="text-muted">BB Upper</span>
+                                            <span class="fw-bold">${formatPrice(signals.bb_upper)}</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <div class="d-flex justify-content-between">
+                                            <span class="text-muted">BB Lower</span>
+                                            <span class="fw-bold">${formatPrice(signals.bb_lower)}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="mb-0">Price Target & Analysis</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="alert alert-info mb-3">
+                                    <strong>${signals.price_target ? signals.price_target.description : 'N/A'}</strong>
+                                </div>
+                                
+                                ${signals.reasons ? `
+                                <h6 class="mb-2">Analysis Reasons</h6>
+                                <ul class="list-unstyled small">
+                                    ${signals.reasons.map(reason => `<li><i class="fas fa-arrow-right text-primary me-2"></i>${reason}</li>`).join('')}
+                                </ul>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Confidence Bar -->
+                <div class="mt-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-bold">Confidence Level</span>
+                        <span class="fw-bold">${signals.confidence}%</span>
+                    </div>
+                    <div class="confidence-bar">
+                        <div class="confidence-indicator" style="width: ${signals.confidence}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('stockAnalysis').innerHTML = analysisHTML;
+    
+    // Create interactive chart
+    createInteractiveChart(data);
+}
+
+function createInteractiveChart(data) {
+    const chartData = data.chart_data;
+    
+    const trace1 = {
+        x: chartData.dates,
+        y: chartData.close,
+        type: 'scatter',
+        mode: 'lines',
+        name: 'Close Price',
+        line: {color: '#2563eb', width: 3},
+        hovertemplate: '<b>%{x}</b><br>Price: ₹%{y:,.2f}<extra></extra>'
+    };
+    
+    const trace2 = {
+        x: chartData.dates,
+        y: chartData.sma_20,
+        type: 'scatter',
+        mode: 'lines',
+        name: 'SMA 20',
+        line: {color: '#f59e0b', width: 2, dash: 'dash'},
+        hovertemplate: '<b>%{x}</b><br>SMA 20: ₹%{y:,.2f}<extra></extra>'
+    };
+    
+    const trace3 = {
+        x: chartData.dates,
+        y: chartData.sma_50,
+        type: 'scatter',
+        mode: 'lines',
+        name: 'SMA 50',
+        line: {color: '#10b981', width: 2, dash: 'dash'},
+        hovertemplate: '<b>%{x}</b><br>SMA 50: ₹%{y:,.2f}<extra></extra>'
+    };
+    
+    const trace4 = {
+        x: chartData.dates,
+        y: chartData.bb_upper,
+        type: 'scatter',
+        mode: 'lines',
+        name: 'BB Upper',
+        line: {color: '#ef4444', width: 1, dash: 'dot'},
+        hovertemplate: '<b>%{x}</b><br>BB Upper: ₹%{y:,.2f}<extra></extra>',
+        fill: null
+    };
+    
+    const trace5 = {
+        x: chartData.dates,
+        y: chartData.bb_lower,
+        type: 'scatter',
+        mode: 'lines',
+        name: 'BB Lower',
+        line: {color: '#ef4444', width: 1, dash: 'dot'},
+        hovertemplate: '<b>%{x}</b><br>BB Lower: ₹%{y:,.2f}<extra></extra>',
+        fill: 'tonexty',
+        fillcolor: 'rgba(239, 68, 68, 0.1)'
+    };
+    
+    const layout = {
+        title: {
+            text: `${data.symbol} Price Chart with Technical Indicators`,
+            font: {size: 18, color: '#1f2937'}
+        },
+        xaxis: {
+            title: 'Date',
+            gridcolor: '#e5e7eb',
+            showgrid: true
+        },
+        yaxis: {
+            title: 'Price (₹)',
+            gridcolor: '#e5e7eb',
+            showgrid: true,
+            tickformat: '₹,.2f'
+        },
+        hovermode: 'x unified',
+        showlegend: true,
+        legend: {
+            orientation: 'h',
+            y: -0.2
+        },
+        plot_bgcolor: 'rgba(0,0,0,0)',
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        font: {family: 'Inter, sans-serif'},
+        margin: {t: 60, r: 30, b: 60, l: 60}
+    };
+    
+    const config = {
+        displayModeBar: true,
+        modeBarButtonsToAdd: ['drawline', 'drawopenpath', 'drawclosedpath', 'drawcircle', 'drawrect', 'eraseshape'],
+        displaylogo: false,
+        toImageButtonOptions: {
+            format: 'png',
+            filename: `${data.symbol}_chart`,
+            height: 500,
+            width: 1000,
+            scale: 2
+        }
+    };
+    
+    Plotly.newPlot('stockChart', [trace1, trace2, trace3, trace4, trace5], layout, config);
+}
+
+function updateChart(period) {
+    // Update button states
+    document.querySelectorAll('.btn-group .btn').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    // Here you would typically fetch new data based on period
+    // For demo purposes, we'll just show a message
+    console.log(`Updating chart for period: ${period}`);
+}
+
+// Load page with URL parameters
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle URL parameters for pre-filled symbols
+    const urlParams = new URLSearchParams(window.location.search);
+    const symbol = urlParams.get('symbol');
+    if (symbol) {
+        document.getElementById('stockSearch').value = symbol;
+        searchStock();
+    }
+});
+
+// Quick compare helper (sets input and triggers search/compare behaviour)
+function quickCompare(symbols) {
+    const input = document.getElementById('stockSearch');
+    if (input) input.value = symbols;
+    // If multiple symbols provided, redirect to comparison page for better UX
+    if (symbols.indexOf(',') !== -1) {
+        window.location.href = `/comparison?symbols=${encodeURIComponent(symbols)}`;
+        return;
+    }
+    // Single symbol - analyze in place
+    searchStock();
+}
+</script>
+{% endblock %}

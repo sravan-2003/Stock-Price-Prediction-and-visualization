@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+
+{% block title %}Features - Stock Market Visualizer{% endblock %}
+
+{% block content %}
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="container">
+            <div class="row justify-content-center text-center">
+                <div class="col-lg-8">
+                    <h1>Complete Feature Set</h1>
+                    <p class="lead">Everything you need for professional stock market analysis</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Features Section -->
+    <div class="container my-5">
+        <div class="row">
+            <div class="col-12 text-center mb-5">
+                <h2>Key Features</h2>
+                <p class="text-muted">Professional-grade tools for stock market analysis</p>
+            </div>
+        </div>
+        
+        <div class="row">
+            <!-- Stock Analysis -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <div class="feature-icon mx-auto mb-3">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h5 class="card-title">Stock Analysis</h5>
+                        <p class="card-text">Analyze individual stocks with technical indicators like RSI, MACD, SMA, and Bollinger Bands</p>
+                        <ul class="list-unstyled text-start">
+                            <li><i class="fas fa-check text-success me-2"></i>Real-time price data</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Technical indicators</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Interactive charts</li>
+                            <li><i class="fas fa-check text-success me-2"></i>BUY/SELL/HOLD signals</li>
+                        </ul>
+                        <a href="{{ url_for('analysis') }}" class="btn btn-primary">Try Analysis</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stock Comparison -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <div class="feature-icon mx-auto mb-3">
+                            <i class="fas fa-balance-scale"></i>
+                        </div>
+                        <h5 class="card-title">Stock Comparison</h5>
+                        <p class="card-text">Compare multiple stocks side by side and get ranked recommendations based on buy confidence</p>
+                        <ul class="list-unstyled text-start">
+                            <li><i class="fas fa-check text-success me-2"></i>Side-by-side comparison</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Smart ranking system</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Best pick highlighting</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Performance metrics</li>
+                        </ul>
+                        <a href="{{ url_for('comparison') }}" class="btn btn-primary">Try Comparison</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Portfolio Tracking -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <div class="feature-icon mx-auto mb-3">
+                            <i class="fas fa-briefcase"></i>
+                        </div>
+                        <h5 class="card-title">Portfolio Tracking</h5>
+                        <p class="card-text">Track your investments, monitor profit/loss, and manage your stock portfolio efficiently</p>
+                        <ul class="list-unstyled text-start">
+                            <li><i class="fas fa-check text-success me-2"></i>Portfolio management</li>
+                            <li><i class="fas fa-check text-success me-2"></i>P&L calculations</li>
+                            <li><i class="fas fa-check text-success me-2"></i>ROI tracking</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Favorite stocks</li>
+                        </ul>
+                        {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-primary">View Portfolio</a>
+                        {% else %}
+                        <a href="{{ url_for('signup') }}" class="btn btn-primary">Sign Up to Track</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Technical Indicators Section -->
+    <div class="feature-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center mb-5">
+                    <h2>Technical Indicators</h2>
+                    <p class="text-muted">Advanced technical analysis tools</p>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <div class="feature-icon mx-auto mb-3">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <h6 class="card-title">RSI (Relative Strength Index)</h6>
+                            <p class="card-text small">Measures overbought/oversold conditions. Values above 70 indicate overbought, below 30 indicate oversold.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <div class="feature-icon mx-auto mb-3">
+                                <i class="fas fa-chart-bar"></i>
+                            </div>
+                            <h6 class="card-title">MACD</h6>
+                            <p class="card-text small">Moving Average Convergence Divergence. Shows relationship between two moving averages and helps identify trend changes.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <div class="feature-icon mx-auto mb-3">
+                                <i class="fas fa-chart-area"></i>
+                            </div>
+                            <h6 class="card-title">Bollinger Bands</h6>
+                            <p class="card-text small">Volatility bands around a moving average. Prices near upper/lower bands may indicate overbought/oversold conditions.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <div class="feature-icon mx-auto mb-3">
+                                <i class="fas fa-chart-pie"></i>
+                            </div>
+                            <h6 class="card-title">SMA (Simple Moving Average)</h6>
+                            <p class="card-text small">Average price over a specific period. Helps identify trend direction and support/resistance levels.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Platform Features -->
+    <div class="container my-5">
+        <div class="row">
+            <div class="col-12 text-center mb-5">
+                <h2>Platform Features</h2>
+                <p class="text-muted">Professional-grade platform capabilities</p>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-3 text-center">
+                                <div class="feature-icon mx-auto mb-3">
+                                    <i class="fas fa-globe"></i>
+                                </div>
+                            </div>
+                            <div class="col-md-9">
+                                <h5 class="card-title">Global Coverage</h5>
+                                <p class="card-text">Access real-time data for Indian (NSE/BSE) and international stocks from major exchanges including NYSE, NASDAQ, and more.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-3 text-center">
+                                <div class="feature-icon mx-auto mb-3">
+                                    <i class="fas fa-mobile-alt"></i>
+                                </div>
+                            </div>
+                            <div class="col-md-9">
+                                <h5 class="card-title">Mobile Responsive</h5>
+                                <p class="card-text">Fully responsive design that works perfectly on desktop, tablet, and mobile devices with touch-friendly interfaces.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-3 text-center">
+                                <div class="feature-icon mx-auto mb-3">
+                                    <i class="fas fa-shield-alt"></i>
+                                </div>
+                            </div>
+                            <div class="col-md-9">
+                                <h5 class="card-title">Secure Authentication</h5>
+                                <p class="card-text">User registration, login, and secure session management with password hashing and secure data handling.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-3 text-center">
+                                <div class="feature-icon mx-auto mb-3">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                            </div>
+                            <div class="col-md-9">
+                                <h5 class="card-title">Interactive Charts</h5>
+                                <p class="card-text">Professional-grade interactive charts with zoom, pan, and technical indicator overlays for detailed analysis.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pricing Section -->
+    <div class="feature-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center mb-5">
+                    <h2>Get Started Today</h2>
+                    <p class="text-muted">Start analyzing stocks with our comprehensive platform</p>
+                </div>
+            </div>
+            
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <h3 class="mb-3">Free Demo Access</h3>
+                            <p class="text-muted mb-4">Experience all features with simulated data. Perfect for learning and testing strategies.</p>
+                            
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <div class="text-center">
+                                        <h4 class="text-primary">50K+</h4>
+                                        <small class="text-muted">Global Stocks</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="text-center">
+                                        <h4 class="text-primary">5</h4>
+                                        <small class="text-muted">Technical Indicators</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="text-center">
+                                        <h4 class="text-primary">24/7</h4>
+                                        <small class="text-muted">Real-time Data</small>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-4">
+                                <a href="{{ url_for('analysis') }}" class="btn btn-primary btn-lg me-3">Start Analysis</a>
+                                <a href="{{ url_for('comparison') }}" class="btn btn-outline-primary btn-lg">Compare Stocks</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Add smooth scrolling for anchor links
+document.addEventListener('DOMContentLoaded', function() {
+    // Add any additional JavaScript for the features page
+    console.log('Features page loaded');
+});
+</script>
+{% endblock %}
+
